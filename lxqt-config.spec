@@ -6,14 +6,15 @@ Source0: %{name}-%{git}.tar.xz
 %else
 Source0: https://github.com/lxqt/lxqt-config/releases/download/%{version}/lxqt-config-%{version}.tar.xz
 %endif
-Release:	%{?git:0.%{git}.}1
+Release:	%{?git:0.%{git}.}2
 Source100: %{name}.rpmlintrc
 Summary: Config panel for the LXQt desktop
 URL: https://lxqt.org/
 License: GPL
 Group: Graphical desktop/KDE
-BuildRequires: cmake
-BuildRequires: ninja
+BuildSystem: cmake
+BuildOption: -DPULL_TRANSLATIONS=NO
+BuildOption: -DCMAKE_SKIP_RPATH:BOOL=OFF
 BuildRequires: cmake(Qt6Core)
 BuildRequires: cmake(Qt6Widgets)
 BuildRequires: cmake(Qt6DBus)
@@ -37,36 +38,17 @@ BuildRequires: pkgconfig(libudev)
 BuildRequires: zlib-devel
 BuildRequires: cmake(lxqt-menu-data)
 Requires: lxqt-menu-data
-# distro rel... is provided by task-lxqt and by list omdv-...iso builder. No need to keep it here.
-# causing problems with lxqt-wayland
-#Recommends: distro-release-desktop-LXQt
 
 %description
 Config panel for the LXQt desktop.
 
-%prep
-%autosetup -p1 -n %{name}-%{?git:%{git}}%{!?git:%{version}}
-%build
-%cmake \
-	-DPULL_TRANSLATIONS=NO \
-	-DCMAKE_SKIP_RPATH:BOOL=OFF \
-	-G Ninja
-# Need to be in a UTF-8 locale so grep (used by the desktop file
-# translation generator) doesn't scream about translations containing
-# "binary" (non-ascii) characters
+%build -p
 export LANG=en_US.utf-8
 export LC_ALL=en_US.utf-8
-%ninja_build
 
-%install
-# Need to be in a UTF-8 locale so grep (used by the desktop file
-# translation generator) doesn't scream about translations containing
-# "binary" (non-ascii) characters
+%install -p
 export LANG=en_US.utf-8
 export LC_ALL=en_US.utf-8
-%ninja_install -C build
-
-%find_lang %{name} --with-qt --all-name
 
 %files -f %{name}.lang
 %{_bindir}/lxqt-config
